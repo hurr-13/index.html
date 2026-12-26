@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GrandStay — Hotel Management System</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --sidebar: #1e293b;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    aside {
+      width: 240px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 0 0.75rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.75rem;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .reset-btn {
+      margin-top: auto;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    /* Main Content Area */
+    main {
+      flex: 1;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Dashboard Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+    }
+
+    /* Cards & Forms */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel h2 {
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.7rem 1.25rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-success { background: var(--success); color: #0f172a; }
+
+    /* Room Grid */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .room-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .room-num {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .badge {
+      padding: 0.2rem 0.55rem;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-available { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .badge-occupied { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .badge-maintenance { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .price-tag {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Cost Preview Box */
+    .price-preview {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--success);
+      color: #0f172a;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      aside { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .brand { border: none; margin: 0; padding: 0 1rem 0 0; }
+      .reset-btn { margin-top: 0; margin-left: auto; }
+      main { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Navigation -->
+  <aside>
+    <div class="brand">
+      GrandStay HMS
+      <span>Hotel Management System</span>
+    </div>
+    <button class="nav-btn active" onclick="showTab('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="showTab('rooms')">Rooms & Rates</button>
+    <button class="nav-btn" onclick="showTab('booking')">New Check-In</button>
+    <button class="nav-btn" onclick="showTab('guests')">Active Guests</button>
+    <button class="nav-btn" onclick="showTab('history')">Check-Out History</button>
+    <button class="reset-btn" onclick="resetDemoData()">Reset Demo Data</button>
+  </aside>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- 1. DASHBOARD SECTION -->
+    <section id="dashboard" class="section active">
+      <h1>Dashboard Overview</h1>
+      <p class="subtitle">Real-time snapshot of rooms, guests, and total revenue.</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Rooms</div>
+          <div class="stat-value" id="stat-total-rooms">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Available Rooms</div>
+          <div class="stat-value" style="color: var(--success);" id="stat-available">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Occupied Rooms</div>
+          <div class="stat-value" style="color: var(--danger);" id="stat-occupied">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value" style="color: var(--accent);" id="stat-revenue">$0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Current Room Status</h2>
+        <div class="rooms-grid" id="dashboard-room-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. ROOMS MANAGEMENT SECTION -->
+    <section id="rooms" class="section">
+      <h1>Room Management</h1>
+      <p class="subtitle">Add new rooms or update maintenance status.</p>
+
+      <div class="panel">
+        <h2>Add a New Room</h2>
+        <form id="add-room-form" class="form-grid">
+          <div class="form-group">
+            <label>Room Number</label>
+            <input type="text" id="new-room-number" placeholder="e.g. 301" required />
+          </div>
+          <div class="form-group">
+            <label>Room Type</label>
+            <select id="new-room-type">
+              <option value="Standard Single">Standard Single</option>
+              <option value="Deluxe Double">Deluxe Double</option>
+              <option value="Executive Suite">Executive Suite</option>
+              <option value="Family Room">Family Room</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Price per Night ($)</label>
+            <input type="number" id="new-room-price" min="10" placeholder="e.g. 120" required />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <button type="submit" class="btn">Add Room</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>All Rooms</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Room #</th>
+                <th>Type</th>
+                <th>Price / Night</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rooms-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NEW BOOKING / CHECK-IN SECTION -->
+    <section id="booking" class="section">
+      <h1>Guest Check-In / New Booking</h1>
+      <p class="subtitle">Assign an available room to a guest and automatically calculate the bill.</p>
+
+      <div class="panel">
+        <h2>Guest & Stay Details</h2>
+        <form id="booking-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Guest Full Name</label>
+              <input type="text" id="guest-name" placeholder="e.g. Ali Raza" required />
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="guest-phone" placeholder="e.g. +92 300 1234567" required />
+            </div>
+            <div class="form-group">
+              <label>CNIC / Passport ID</label>
+              <input type="text" id="guest-id" placeholder="Optional ID number" />
+            </div>
+            <div class="form-group">
+              <label>Select Available Room</label>
+              <select id="booking-room" required></select>
+            </div>
+            <div class="form-group">
+              <label>Check-In Date</label>
+              <input type="date" id="check-in-date" required />
+            </div>
+            <div class="form-group">
+              <label>Check-Out Date</label>
+              <input type="date" id="check-out-date" required />
+            </div>
+          </div>
+
+          <div class="price-preview" id="price-preview">
+            Select a room and dates to see the estimated total bill.
+          </div>
+
+          <div style="margin-top: 1.25rem;">
+            <button type="submit" class="btn">Confirm Check-In</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. ACTIVE GUESTS SECTION -->
+    <section id="guests" class="section">
+      <h1>Active Guests</h1>
+      <p class="subtitle">Currently checked-in guests. Click Check Out to free the room and record payment.</p>
+
+      <div class="panel">
+        <div class="form-group" style="max-width: 300px; margin-bottom: 1rem;">
+          <input type="text" id="search-guests" placeholder="Search by guest name or room #..." oninput="renderAll()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Room #</th>
+                <th>Guest Name</th>
+                <th>Phone</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Total Bill</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="active-guests-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CHECK-OUT HISTORY SECTION -->
+    <section id="history" class="section">
+      <h1>Check-Out History & Invoices</h1>
+      <p class="subtitle">Completed stays and recorded revenue.</p>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice ID</th>
+                <th>Room #</th>
+                <th>Guest Name</th>
+                <th>Stay Period</th>
+                <th>Nights</th>
+                <th>Amount Paid</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast">Saved!</div>
+
+  <script>
+    // --- Default Demo Data ---
+    const DEFAULT_ROOMS = [
+      { number: "101", type: "Standard Single", price: 60, status: "available" },
+      { number: "102", type: "Standard Single", price: 60, status: "occupied" },
+      { number: "103", type: "Deluxe Double", price: 110, status: "available" },
+      { number: "201", type: "Deluxe Double", price: 110, status: "available" },
+      { number: "202", type: "Executive Suite", price: 180, status: "maintenance" },
+      { number: "203", type: "Family Room", price: 150, status: "available" }
+    ];
+
+    const DEFAULT_BOOKINGS = [
+      {
+        id: "INV-1001",
+        roomNumber: "102",
+        guestName: "Sara Khan",
+        phone: "+92 301 5550192",
+        guestId: "34101-1234567-2",
+        checkIn: "2026-12-25",
+        checkOut: "2026-12-28",
+        nights: 3,
+        total: 180,
+        status: "active"
+      }
+    ];
+
+    // --- State Management (LocalStorage) ---
+    let rooms = JSON.parse(localStorage.getItem("hms_rooms")) || DEFAULT_ROOMS;
+    let bookings = JSON.parse(localStorage.getItem("hms_bookings")) || DEFAULT_BOOKINGS;
+
+    function saveData() {
+      localStorage.setItem("hms_rooms", JSON.stringify(rooms));
+      localStorage.setItem("hms_bookings", JSON.stringify(bookings));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => toast.style.display = "none", 2500);
+    }
+
+    function showTab(tabId) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      event.target.classList.add("active");
+      renderAll();
+    }
+
+    // --- Date & Billing Helpers ---
+    function calculateNights(inDate, outDate) {
+      const d1 = new Date(inDate);
+      const d2 = new Date(outDate);
+      const diff = (d2 - d1) / (1000 * 60 * 60 * 24);
+      return diff > 0 ? Math.ceil(diff) : 0;
+    }
+
+    function updatePricePreview() {
+      const roomNum = document.getElementById("booking-room").value;
+      const inDate = document.getElementById("check-in-date").value;
+      const outDate = document.getElementById("check-out-date").value;
+      const preview = document.getElementById("price-preview");
+
+      const room = rooms.find(r => r.number === roomNum);
+      if (!room || !inDate || !outDate) {
+        preview.textContent = "Select a room and dates to see the estimated total bill.";
+        return;
+      }
+
+      const nights = calculateNights(inDate, outDate);
+      if (nights <= 0) {
+        preview.innerHTML = `<span style="color:#f87171;">Check-out date must be after check-in date.</span>`;
+        return;
+      }
+
+      const total = nights * room.price;
+      preview.innerHTML = `<strong>${nights} Night(s)</strong> × $${room.price}/night = <strong style="color:var(--accent); font-size:1.1rem;">$${total}</strong>`;
+    }
+
+    document.getElementById("booking-room").addEventListener("change", updatePricePreview);
+    document.getElementById("check-in-date").addEventListener("change", updatePricePreview);
+    document.getElementById("check-out-date").addEventListener("change", updatePricePreview);
+
+    // --- Add New Room ---
+    document.getElementById("add-room-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const num = document.getElementById("new-room-number").value.trim();
+      const type = document.getElementById("new-room-type").value;
+      const price = Number(document.getElementById("new-room-price").value);
+
+      if (rooms.some(r => r.number === num)) {
+        alert("Room number already exists!");
+        return;
+      }
+
+      rooms.push({ number: num, type, price, status: "available" });
+      saveData();
+      this.reset();
+      showToast(`Room ${num} added!`);
+      renderAll();
+    });
+
+    // --- Toggle Room Maintenance Status ---
+    function toggleMaintenance(roomNum) {
+      const room = rooms.find(r => r.number === roomNum);
+      if (!room || room.status === "occupied") return;
+      room.status = room.status === "maintenance" ? "available" : "maintenance";
+      saveData();
+      showToast(`Room ${roomNum} marked as ${room.status}`);
+      renderAll();
+    }
+
+    // --- Delete Room ---
+    function deleteRoom(roomNum) {
+      const room = rooms.find(r => r.number === roomNum);
+      if (room.status === "occupied") {
+        alert("Cannot delete an occupied room. Check out the guest first.");
+        return;
+      }
+      if (confirm(`Delete Room ${roomNum}?`)) {
+        rooms = rooms.filter(r => r.number !== roomNum);
+        saveData();
+        renderAll();
+      }
+    }
+
+    // --- Create New Booking / Check-In ---
+    document.getElementById("booking-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const roomNumber = document.getElementById("booking-room").value;
+      const guestName = document.getElementById("guest-name").value.trim();
+      const phone = document.getElementById("guest-phone").value.trim();
+      const guestId = document.getElementById("guest-id").value.trim();
+      const checkIn = document.getElementById("check-in-date").value;
+      const checkOut = document.getElementById("check-out-date").value;
+
+      const nights = calculateNights(checkIn, checkOut);
+      if (nights <= 0) {
+        alert("Check-out date must be after check-in date.");
+        return;
+      }
+
+      const room = rooms.find(r => r.number === roomNumber);
+      const total = nights * room.price;
+      const invoiceId = "INV-" + (1001 + bookings.length);
+
+      bookings.push({
+        id: invoiceId,
+        roomNumber,
+        guestName,
+        phone,
+        guestId,
+        checkIn,
+        checkOut,
+        nights,
+        total,
+        status: "active"
+      });
+
+      room.status = "occupied";
+      saveData();
+      this.reset();
+      document.getElementById("price-preview").textContent = "Select a room and dates to see the estimated total bill.";
+      showToast(`${guestName} checked into Room ${roomNumber}!`);
+      renderAll();
+    });
+
+    // --- Check Out Guest ---
+    function checkOutGuest(bookingId) {
+      const booking = bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      if (confirm(`Check out ${booking.guestName} from Room ${booking.roomNumber}?\nTotal Bill: $${booking.total}`)) {
+        booking.status = "completed";
+        const room = rooms.find(r => r.number === booking.roomNumber);
+        if (room) room.status = "available";
+        saveData();
+        showToast(`Checked out! Room ${booking.roomNumber} is now available.`);
+        renderAll();
+      }
+    }
+
+    // --- Reset Demo Data ---
+    function resetDemoData() {
+      if (confirm("Reset all rooms and bookings to default demo data?")) {
+        localStorage.removeItem("hms_rooms");
+        localStorage.removeItem("hms_bookings");
+        rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
+        bookings = JSON.parse(JSON.stringify(DEFAULT_BOOKINGS));
+        renderAll();
+        showToast("Demo data restored!");
+      }
+    }
+
+    // --- Render Everything ---
+    function renderAll() {
+      // 1. Update Stats
+      const availableCount = rooms.filter(r => r.status === "available").length;
+      const occupiedCount = rooms.filter(r => r.status === "occupied").length;
+      const totalRevenue = bookings.reduce((sum, b) => sum + b.total, 0);
+
+      document.getElementById("stat-total-rooms").textContent = rooms.length;
+      document.getElementById("stat-available").textContent = availableCount;
+      document.getElementById("stat-occupied").textContent = occupiedCount;
+      document.getElementById("stat-revenue").textContent = `$${totalRevenue}`;
+
+      // 2. Dashboard Room Grid
+      const grid = document.getElementById("dashboard-room-grid");
+      grid.innerHTML = rooms.map(r => `
+        <div class="room-card">
+          <div class="room-header">
+            <span class="room-num">Room ${r.number}</span>
+            <span class="badge badge-${r.status}">${r.status}</span>
+          </div>
+          <div style="color: var(--muted); font-size: 0.85rem;">${r.type}</div>
+          <div class="price-tag">$${r.price} / night</div>
+        </div>
+      `).join("");
+
+      // 3. Rooms Table
+      const roomsBody = document.getElementById("rooms-table-body");
+      roomsBody.innerHTML = rooms.map(r => `
+        <tr>
+          <td><strong>${r.number}</strong></td>
+          <td>${r.type}</td>
+          <td>$${r.price}</td>
+          <td><span class="badge badge-${r.status}">${r.status}</span></td>
+          <td>
+            ${r.status !== "occupied" ? `
+              <button class="btn btn-sm btn-warning" onclick="toggleMaintenance('${r.number}')">
+                ${r.status === "maintenance" ? "Set Available" : "Maintenance"}
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="deleteRoom('${r.number}')">Delete</button>
+            ` : `<span style="color:var(--muted); font-size:0.8rem;">Occupied</span>`}
+          </td>
+        </tr>
+      `).join("");
+
+      // 4. Booking Room Dropdown (Available rooms only)
+      const roomSelect = document.getElementById("booking-room");
+      const availRooms = rooms.filter(r => r.status === "available");
+      if (availRooms.length === 0) {
+        roomSelect.innerHTML = `<option value="">No rooms available</option>`;
+      } else {
+        roomSelect.innerHTML = availRooms.map(r =>
+          `<option value="${r.number}">Room ${r.number} — ${r.type} ($${r.price}/night)</option>`
+        ).join("");
+      }
+
+      // 5. Active Guests Table (with search filter)
+      const query = document.getElementById("search-guests").value.toLowerCase();
+      const activeBookings = bookings.filter(b =>
+        b.status === "active" &&
+        (b.guestName.toLowerCase().includes(query) || b.roomNumber.includes(query))
+      );
+
+      document.getElementById("active-guests-body").innerHTML = activeBookings.length === 0
+        ? `<tr><td colspan="7" style="text-align:center; color:var(--muted);">No active guests found.</td></tr>`
+        : activeBookings.map(b => `
+          <tr>
+            <td><strong>${b.roomNumber}</strong></td>
+            <td>${b.guestName}</td>
+            <td>${b.phone}</td>
+            <td>${b.checkIn}</td>
+            <td>${b.checkOut}</td>
+            <td><strong>$${b.total}</strong></td>
+            <td><button class="btn btn-sm btn-success" onclick="checkOutGuest('${b.id}')">Check Out</button></td>
+          </tr>
+        `).join("");
+
+      // 6. Check-Out History Table
+      const completed = bookings.filter(b => b.status === "completed");
+      document.getElementById("history-body").innerHTML = completed.length === 0
+        ? `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No completed stays yet.</td></tr>`
+        : completed.map(b => `
+          <tr>
+            <td>${b.id}</td>
+            <td>${b.roomNumber}</td>
+            <td>${b.guestName}</td>
+            <td>${b.checkIn} → ${b.checkOut}</td>
+            <td>${b.nights}</td>
+            <td style="color:var(--success); font-weight:600;">$${b.total}</td>
+          </tr>
+        `).join("");
+    }
+
+    // Initialize App
+    renderAll();
+  </script>
+</body>
+</html>
